@@ -6,7 +6,7 @@ import urllib.parse
 import urllib.request
 import csv
 
-app = Flask(_name_)
+app = Flask(__name__)
 
 WHATSAPP = "573137675679"
 NUMERO_VISIBLE = "313 767 5679"
@@ -1105,6 +1105,6 @@ def index():
 
 import os
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     puerto = int(os.environ.get("PORT", 5000))
     app.run(debug=False, host="0.0.0.0", port=puerto)
