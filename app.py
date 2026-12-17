@@ -11,24 +11,156 @@ app = Flask(__name__)
 WHATSAPP = "573137675679"
 NUMERO_VISIBLE = "313 767 5679"
 
+# Pega aquí tu enlace CSV publicado de Google Sheets
 SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQwxHUxb6C3PuVlMCzOoWuzjDb1LenBg-os0FE4BW0wyGkwNN7GfjCvAbbxKh0m8uGOBzAKMYekt15o/pub?output=csv"
 
-PRODUCTOS_RESPALDO = [
+# ============ PRODUCTOS BASE (Siempre visibles mientras pasas todo al Excel) ============
+PRODUCTOS_BASE = [
     {
-        "nombre": "Anillo Solitario",
-        "precio": 85000,
+        "nombre": "Anillos",
+        "precio": 159000,
         "categoria": "Anillos",
-        "img": "https://res.cloudinary.com/qskdct42/image/upload/f_auto,q_auto/WhatsApp_Image_2026-12-15_at_9.55.04_PM_1",
-    }
+        "material": ["Oro Laminado", "Oro", "Plata Ley 925"],
+        "img": "/static/anillo.jpeg",
+    },
+    {
+        "nombre": "Relojes",
+        "precio": 159000,
+        "categoria": "Relojes",
+        "img": "/static/reloj(2).jpeg",
+    },
+    {
+        "nombre": "Pulseras Tejidas",
+        "precio": 159000,
+        "categoria": "Pulseras",
+        "material": ["Oro Laminado", "Oro", "Plata Ley 925"],
+        "img": "/static/pulsera_tejidas.jpeg",
+    },
+    {
+        "nombre": "Billeteras",
+        "precio": 75000,
+        "categoria": "Billeteras",
+        "img": "/static/billetera.jpeg",
+    },
+    {
+        "nombre": "Conjuntos",
+        "precio": 280000,
+        "categoria": "Conjuntos",
+        "img": "/static/conjunto.jpeg",
+    },
+    {
+        "nombre": "Dijes",
+        "precio": 65000,
+        "categoria": "Dijes",
+        "material": ["Oro Laminado", "Oro", "Plata Ley 925"],
+        "img": "/static/dije.jpeg",
+    },
+    {
+        "nombre": "Cadenas",
+        "precio": 145000,
+        "categoria": "Cadenas",
+        "material": ["Oro Laminado", "Oro", "Plata Ley 925"],
+        "img": "/static/collar.jpeg",
+    },
+    {
+        "nombre": "Candongas",
+        "precio": 55000,
+        "categoria": "Candongas",
+        "material": ["Oro Laminado", "Oro", "Plata Ley 925"],
+        "img": "/static/candongas.jpeg",
+    },
+    {
+        "nombre": "Aretes Largos",
+        "precio": 60000,
+        "categoria": "Aretes",
+        "material": ["Oro Laminado", "Oro", "Plata Ley 925"],
+        "img": "/static/aretes.jpeg",
+    },
+    {
+        "nombre": "Topos",
+        "precio": 45000,
+        "categoria": "Topos",
+        "material": ["Oro Laminado", "Oro", "Plata Ley 925"],
+        "img": "/static/topos.jpeg",
+    },
+    {
+        "nombre": "Pulseras",
+        "precio": 95000,
+        "categoria": "Pulseras",
+        "material": ["Oro Laminado", "Oro", "Plata Ley 925"],
+        "img": "/static/pulsera.jpeg",
+    },
+    {
+        "nombre": "Herrajes",
+        "precio": 50000,
+        "categoria": "Herrajes",
+        "material": ["Oro Laminado", "Oro", "Plata Ley 925"],
+        "img": "/static/herraje.jpeg",
+    },
+    {
+        "nombre": "Tobilleras",
+        "precio": 68000,
+        "categoria": "Tobilleras",
+        "material": ["Oro Laminado", "Oro", "Plata Ley 925"],
+        "img": "/static/tobillera.jpeg",
+    },
+    {
+        "nombre": "Gorras",
+        "precio": 65000,
+        "categoria": "Gorras",
+        "img": "/static/gorra.jpeg",
+    },
+    {
+        "nombre": "Camisetas Premium",
+        "precio": 85000,
+        "categoria": "Camisetas",
+        "img": "/static/camiseta.jpeg",
+    },
+    {
+        "nombre": "Lentes de Sol UV400",
+        "precio": 95000,
+        "categoria": "Lentes de sol",
+        "img": "/static/lentes.jpeg",
+    },
+    {
+        "nombre": "Gafas Deportivas Ciclismo/Running",
+        "precio": 110000,
+        "categoria": "Gafas deportivas",
+        "img": "/static/gafas_deportivas.jpeg",
+    },
+    {
+        "nombre": "Zapatillas Urbanas Edición Aura",
+        "precio": 220000,
+        "categoria": "Zapatillas",
+        "img": "/static/zapatillas.jpeg",
+    },
+    {
+        "nombre": "Pack Boxers Microfibra x3",
+        "precio": 60000,
+        "categoria": "Boxers",
+        "img": "/static/boxers.jpeg",
+    },
+    {
+        "nombre": "Playeras",
+        "precio": 70000,
+        "categoria": "Playeras",
+        "img": "/static/playera.jpeg",
+    },
+    {
+        "nombre": "Canguro Riñonera Táctico",
+        "precio": 80000,
+        "categoria": "Canguros",
+        "img": "/static/canguro.jpeg",
+    },
 ]
 
 def cargar_productos():
+    desde_sheet = []
     try:
         req = urllib.request.Request(SHEET_CSV_URL, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=8) as resp:
             lineas = [linea.decode("utf-8-sig") for linea in resp.readlines()]
         lector = csv.DictReader(lineas)
-        lista = []
         for fila in lector:
             disp = (fila.get("disponible") or "").strip().upper()
             if disp == "SI":
@@ -37,16 +169,20 @@ def cargar_productos():
                 precio = int(precio_raw) if precio_raw else 0
                 categoria = (fila.get("categoria") or "General").strip().capitalize()
                 img = (fila.get("imagen") or "").strip()
+                mat_raw = (fila.get("material") or "Oro Laminado, Oro, Plata Ley 925").strip()
+                materiales = [m.strip() for m in mat_raw.split(",") if m.strip()]
                 if nombre and img:
-                    lista.append({
+                    desde_sheet.append({
                         "nombre": nombre,
                         "precio": precio,
                         "categoria": categoria,
+                        "material": materiales,
                         "img": img,
                     })
-        return lista if lista else PRODUCTOS_RESPALDO
     except Exception:
-        return PRODUCTOS_RESPALDO
+        pass
+    # Muestra primero las joyas nuevas de Google Sheets y luego las base
+    return desde_sheet + PRODUCTOS_BASE
 
 PRODUCTOS = cargar_productos()
 # ============ 8 SERVICIOS AURA (Cuadrícula inferior) ============
@@ -126,7 +262,7 @@ HTML = r"""
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>AURA STORE - Catálogo Exclusivo</title>
 <link rel="preconnect" href="https://googleapis.com">
 <link rel="preconnect" href="https://gstatic.com" crossorigin>
@@ -782,6 +918,266 @@ HTML = r"""
   [class*="serv"] p {
     font-size: 10.5px !important;
     line-height: 1.25 !important;
+  }.mats-bar {
+    display: flex;
+    align-items: center;
+    background: rgba(14, 14, 14, 0.92);
+    border: 1px solid rgba(197, 160, 89, 0.55);
+    border-radius: 50px;
+    padding: 4px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 3px;
+  }
+  .mats-bar::-webkit-scrollbar { display: none; }
+  .mats-bar button {
+    flex: 1 0 auto;
+    background: transparent;
+    border: none;
+    color: #e8d5a7;
+    padding: 9px 12px;
+    border-radius: 50px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.25s ease;
+  }
+  .mats-bar button.active {
+    background: linear-gradient(135deg, #e5c372 0%, #b88c38 100%);
+    color: #0a0a0a;
+    font-weight: 700;
+  }
+/* Sección Carrusel de Colecciones Destacadas */
+  .colecciones-section {
+    margin: 10px 0 24px;
+    text-align: center;
+  }
+  .col-sub {
+    font-size: 10.5px;
+    letter-spacing: 3px;
+    color: #c5a059;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .col-main-title {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #f3e5c8;
+    margin-bottom: 16px;
+  }
+  .hero-carousel {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    border-radius: 18px;
+    border: 1px solid rgba(197, 160, 89, 0.55);
+    overflow: hidden;
+    background: #0a0a0a;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+    margin-bottom: 14px;
+  }
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    transform: scale(1.03);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    text-align: left;
+    padding: 24px 22px;
+    background-size: cover;
+    background-position: center;
+  }
+  .hero-slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+  .hero-slide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(5,5,5,0.15) 0%, rgba(5,5,5,0.72) 55%, rgba(5,5,5,0.96) 100%);
+    z-index: 1;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+  }
+  .hero-tag {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    color: #e6c678;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .hero-title {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 1.5px;
+    line-height: 1.1;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .hero-desc {
+    font-size: 12.5px;
+    color: #d6cbb5;
+    line-height: 1.4;
+    margin-bottom: 16px;
+    max-width: 90%;
+  }
+  .btn-ver-col {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(12, 12, 12, 0.85);
+    border: 1px solid #d4af37;
+    color: #f3e5c8;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .btn-ver-col:hover {
+    background: linear-gradient(135deg, #e5c372 0%, #b88c38 100%);
+    color: #0a0a0a;
+  }
+
+  /* Flechas laterales circulares */
+  .carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(15, 15, 15, 0.75);
+    border: 1px solid rgba(197, 160, 89, 0.55);
+    color: #f3e5c8;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .carousel-arrow:hover {
+    background: #d4af37;
+    color: #0a0a0a;
+  }
+  .carousel-arrow.prev { left: 10px; }
+  .carousel-arrow.next { right: 10px; }
+
+  /* Píldoras inferiores sincronizadas */
+  .col-pills {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 8px;
+    scrollbar-width: none;
+  }
+  .col-pills::-webkit-scrollbar { display: none; }
+  .col-pill {
+    flex: 0 0 auto;
+    background: rgba(14, 14, 14, 0.9);
+    border: 1px solid rgba(197, 160, 89, 0.35);
+    color: #a89f8d;
+    padding: 9px 18px;
+    border-radius: 25px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .col-pill.active {
+    border-color: #f3d78b;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
+    background: rgba(212, 175, 55, 0.14);
+  }
+/* Fix definitivo para que nunca se corte a la izquierda en iPhone/móvil */
+  html, body {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .container {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 460px !important;
+    margin: 0 auto !important;
+    padding: 0 14px 32px !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .top-marquee,
+  .colecciones-section,
+  .hero-carousel,
+  .hero-slide,
+  .hero-content,
+  .col-pills,
+  .mats-bar,
+  .cats,
+  .search-box,
+  .info-cards {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    left: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .hero-slide {
+    padding: 20px 16px !important;
+  }
+  .col-main-title,
+  .hero-title {
+    font-size: 21px !important;
+    word-break: normal !important;
+  }
+ /* Fix definitivo para iPhone y PC con rueda de mouse activa */
+  html, body {
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow-y: auto !important;
+  }
+  .container {
+    width: 100% !important;
+    max-width: 430px !important;
+    min-height: auto !important;
+    margin: 0 auto !important;
+    padding: 0 14px 100px !important;
+    overflow-x: hidden !important;
+    position: relative !important;
+  }
+  .top-marquee {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    contain: layout paint !important;
   }
 </style>
 </head>
@@ -793,6 +1189,7 @@ HTML = r"""
       <div class="marquee">
    <span> GARANTÍA DE 2 AÑOS &nbsp;✦&nbsp; ATENCIÓN 24/7 &nbsp;✦&nbsp; ORO LAMINADO 18K · PLATA LEY 925 &nbsp;✦&nbsp;</span>
 <span> GARANTÍA DE 2 AÑOS &nbsp;✦&nbsp; ATENCIÓN 24/7 &nbsp;✦&nbsp; ORO LAMINADO 18K · PLATA LEY 925 &nbsp;✦&nbsp;</span>     
+    </div>
     </div>
   <!-- Encabezado -->
   <div class="header">
@@ -816,6 +1213,65 @@ HTML = r"""
         <div class="info-text">Asesoría personalizada y pedidos inmediatos por WhatsApp.</div>
       </div>
     </div>
+    <!-- Carrusel Interactivo de Colecciones -->
+  <div class="colecciones-section">
+    <div class="col-sub">LAS MEJORES</div>
+    <h2 class="col-main-title">COLECCIONES</h2>
+
+    <div class="hero-carousel" id="heroCarousel">
+      <!-- Slide 1: Relojes -->
+      <div class="hero-slide active" style="background-image: url('/static/reloj.jpeg');" data-cat="Relojes">
+        <div class="hero-content">
+          <div class="hero-tag">COLECCIÓN</div>
+          <div class="hero-title">RELOJERÍA</div>
+          <div class="hero-desc">Diseños exclusivos con acabados de lujo y precisión garantizada.</div>
+          <button type="button" class="btn-ver-col" onclick="irAColeccion('Relojes')">VER COLECCIÓN &nbsp;→</button>
+        </div>
+      </div>
+
+      <!-- Slide 2: Anillos -->
+      <div class="hero-slide" style="background-image: url('/static/anillo.jpeg');" data-cat="Anillos">
+        <div class="hero-content">
+          <div class="hero-tag">COLECCIÓN</div>
+          <div class="hero-title">ANILLOS</div>
+          <div class="hero-desc">Piezas únicas en Oro, Oro Laminado 18K y Plata Ley 925.</div>
+          <button type="button" class="btn-ver-col" onclick="irAColeccion('Anillos')">VER COLECCIÓN &nbsp;→</button>
+        </div>
+      </div>
+
+      <!-- Slide 3: Pulseras -->
+      <div class="hero-slide" style="background-image: url('/static/pulsera_tejidas.jpeg');" data-cat="Pulseras">
+        <div class="hero-content">
+          <div class="hero-tag">COLECCIÓN</div>
+          <div class="hero-title">PULSERAS</div>
+          <div class="hero-desc">Tejidos artesanales y eslabones de alto brillo con garantía.</div>
+          <button type="button" class="btn-ver-col" onclick="irAColeccion('Pulseras')">VER COLECCIÓN &nbsp;→</button>
+        </div>
+      </div>
+
+      <!-- Slide 4: Billeteras -->
+      <div class="hero-slide" style="background-image: url('/static/billetera.jpeg');" data-cat="Billeteras">
+        <div class="hero-content">
+          <div class="hero-tag">COLECCIÓN</div>
+          <div class="hero-title">BILLETERAS</div>
+          <div class="hero-desc">Elegancia y resistencia en cada detalle para uso diario.</div>
+          <button type="button" class="btn-ver-col" onclick="irAColeccion('Billeteras')">VER COLECCIÓN &nbsp;→</button>
+        </div>
+      </div>
+
+      <!-- Flechas de navegación -->
+      <button type="button" class="carousel-arrow prev" onclick="moverCarrusel(-1)">&#10094;</button>
+      <button type="button" class="carousel-arrow next" onclick="moverCarrusel(1)">&#10095;</button>
+    </div>
+
+    <!-- Píldoras inferiores sincronizadas -->
+    <div class="col-pills" id="colPills">
+      <button type="button" class="col-pill active" onclick="seleccionarSlide(0)">Relojes</button>
+      <button type="button" class="col-pill" onclick="seleccionarSlide(1)">Anillos</button>
+      <button type="button" class="col-pill" onclick="seleccionarSlide(2)">Pulseras</button>
+      <button type="button" class="col-pill" onclick="seleccionarSlide(3)">Billeteras</button>
+    </div>
+  </div>
   <!-- Buscador -->
   <div class="search-box">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
@@ -824,7 +1280,13 @@ HTML = r"""
     </svg>
     <input type="text" id="searchInput" placeholder="Buscar relojes, joyas, ropa...">
   </div>
-
+<!-- Materiales -->
+  <div class="mats-bar" id="matContainer">
+    <button type="button" class="active" data-mat="Todo">Todo</button>
+    <button type="button" data-mat="Oro">Oro</button>
+    <button type="button" data-mat="Oro Laminado">Oro Laminado</button>
+    <button type="button" data-mat="Plata Ley 925">Plata Ley 925</button>
+  </div>
   <!-- Categorías -->
   <div class="cats" id="catContainer">
     {% for cat in categorias %}
@@ -833,10 +1295,11 @@ HTML = r"""
   </div>
 
   <!-- Catálogo -->
-  <h2 class="sec-title">Catálogo Exclusivo</h2>
+  <h2 class="sec-title" id="catalogtitle">Catálogo Exclusivo</h2>
   <div class="grid-prod" id="prodGrid">
     {% for p in productos %}
-    <div class="card" data-cat="{{ p.categoria }}" data-name="{{ p.nombre | lower }}">
+{% set mat_str = p.material | join(', ') if p.material is iterable and p.material is not string else p.get('material', '') %}
+<div class="card" data-mat="{{ mat_str }}" data-cat="{{ p.categoria }}" data-name="{{ p.nombre | lower }}">
       <div>
         <div class="card-img-box">
           <img src="{{ p.img }}" alt="{{ p.nombre }}" loading="lazy">
@@ -1043,30 +1506,48 @@ let pedido = [];
     </script>
   <script>
   const searchInput = document.getElementById('searchInput');
+  const matButtons = document.querySelectorAll('#matContainer button');
   const catButtons = document.querySelectorAll('#catContainer button');
   const cards = document.querySelectorAll('#prodGrid .card');
   const noResults = document.getElementById('noResults');
+  const catalogTitle = document.getElementById('catalogtitle');
 
+  let currentMat = 'Todo';
   let currentCat = 'Todo';
   let currentSearch = '';
 
   function filterProducts() {
     let visibleCount = 0;
     cards.forEach(card => {
+      const mats = (card.getAttribute('data-mat') || '').toLowerCase().split(',').map(m => m.trim());
       const cat = card.getAttribute('data-cat');
       const name = card.getAttribute('data-name');
+
+      const matchMat = (currentMat === 'Todo' || mats.includes(currentMat.toLowerCase()));
       const matchCat = (currentCat === 'Todo' || cat === currentCat);
       const matchSearch = name.includes(currentSearch);
 
-      if (matchCat && matchSearch) {
+      if (matchMat && matchCat && matchSearch) {
         card.classList.remove('hidden');
         visibleCount++;
       } else {
         card.classList.add('hidden');
       }
     });
+    if (catalogTitle) {
+      catalogTitle.textContent = currentMat === 'Todo' ? 'Catálogo Exclusivo' : currentMat;
+    }
     noResults.style.display = visibleCount === 0 ? 'block' : 'none';
   }
+
+  matButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      matButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMat = btn.getAttribute('data-mat');
+      filterProducts();
+    });
+  });
 
   catButtons.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1081,6 +1562,37 @@ let pedido = [];
     currentSearch = e.target.value.toLowerCase().trim();
     filterProducts();
   });
+let slideActual = 0;
+  const slides = document.querySelectorAll('#heroCarousel .hero-slide');
+  const colPills = document.querySelectorAll('#colPills .col-pill');
+
+  function seleccionarSlide(index) {
+    if (!slides.length) return;
+    slideActual = (index + slides.length) % slides.length;
+
+    slides.forEach((s, i) => s.classList.toggle('active', i === slideActual));
+    colPills.forEach((p, i) => {
+      p.classList.toggle('active', i === slideActual);
+      if (i === slideActual && p.parentElement) {
+        const contenedor = p.parentElement;
+        contenedor.scrollLeft = p.offsetLeft - (contenedor.clientWidth / 2) + (p.clientWidth / 2);
+      }
+    });
+  }
+
+  function moverCarrusel(direccion) {
+    seleccionarSlide(slideActual + direccion);
+  }
+
+  function irAColeccion(categoria) {
+    const btnCat = Array.from(catButtons).find(
+      b => b.getAttribute('data-cat').toLowerCase() === categoria.toLowerCase()
+    );
+    if (btnCat) btnCat.click();
+    document.getElementById('searchInput').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  setInterval(() => moverCarrusel(1), 5000);
 </script>
 </body>
 </html>
@@ -1097,10 +1609,10 @@ def index():
     return render_template_string(
         HTML,
         productos=productos_actuales,
-        categorias=categorias_actuales,
         servicios=SERVICIOS,
+        categorias=categorias_actuales,
         wa_general=WA_GENERAL,
-        numero_visible=NUMERO_VISIBLE,
+        numero_visible=NUMERO_VISIBLE
     )
 
 import os
