@@ -3,135 +3,52 @@
 
 from flask import Flask, render_template_string
 import urllib.parse
+import urllib.request
+import csv
 
-app = Flask(__name__)
+app = Flask(_name_)
 
 WHATSAPP = "573137675679"
 NUMERO_VISIBLE = "313 767 5679"
 
-# ============ PRODUCTOS AL DETAL ============
-PRODUCTOS = [
+SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQwxHUxb6C3PuVlMCzOoWuzjDb1LenBg-os0FE4BW0wyGkwNN7GfjCvAbbxKh0m8uGOBzAKMYekt15o/pub?output=csv"
+
+PRODUCTOS_RESPALDO = [
     {
-        "nombre": "Relojeria",
-        "precio": 249000,
-        "categoria": "Relojes",
-        "img": "https://unsplash.com",
-    },
-    {
-        "nombre": "Anillos",
-        "precio": 159000,
-        "categoria": "Anillos",
-        "img": "/static/anillo.jpeg",
-    },
-    {
-        "nombre": "Billeteras",
-        "precio": 75000,
-        "categoria": "Billeteras",
-        "img": "/static/billetera.jpeg",
-    },
-    {
-          "nombre": "Conjuntos", 
-          "precio": 280000, 
-          "categoria": "Conjuntos", 
-          "img": "/static/conjunto.jpeg",
-    },
-    {
-        "nombre": "Dijes",
-        "precio": 65000,
-        "categoria": "Dijes",
-        "img": "/static/dije.jpeg"
-    },
-    {
-        "nombre": "Cadenas",
-        "precio": 145000,
-        "categoria": "Cadenas",
-        "img": "/static/collar.jpeg"
-    },
-    {
-        "nombre": "Candongas",
-        "precio": 55000,
-        "categoria": "Candongas",
-        "img": "/static/candongas.jpeg"
-    },
-    {
-        "nombre": "Aretes Largos",
-        "precio": 60000,
-        "categoria": "Aretes",
-        "img": "/static/aretes.jpeg"
-    },
-    {
-        "nombre": "Topos",
-        "precio": 45000,
-        "categoria": "Topos",
-        "img": "/static/topos.jpeg"
-    },
-    {
-        "nombre": "Pulseras",
-        "precio": 95000,
-        "categoria": "Pulseras",
-        "img": "/static/pulsera.jpeg"
-    },
-    {
-        "nombre": "Herrajes",
-        "precio": 50000,
-        "categoria": "Herrajes",
-        "img": "/static/herraje.jpeg"
-    },
-    {
-        "nombre": "Tobilleras",
-        "precio": 68000,
-        "categoria": "Tobilleras",
-        "img": "/static/tobillera.jpeg"
-    },
-    {
-        "nombre": "Gorras",
-        "precio": 65000,
-        "categoria": "Gorras",
-        "img": "/static/gorra.jpeg"
-    },
-    {
-        "nombre": "Camisetas Premium",
+        "nombre": "Anillo Solitario",
         "precio": 85000,
-        "categoria": "Camisetas",
-        "img": "/static/camiseta.jpeg"
-    },
-    {
-        "nombre": "Lentes de Sol UV400",
-        "precio": 95000,
-        "categoria": "Lentes de sol",
-        "img": "/static/lentes.jpeg"
-    },
-    {
-        "nombre": "Gafas Deportivas Ciclismo/Running",
-        "precio": 110000,
-        "categoria": "Gafas deportivas",
-        "img": "/static/gafas_deportivas.jpeg"
-    },
-    {
-        "nombre": "Zapatillas Urbanas Edición Aura",
-        "precio": 220000,
-        "categoria": "Zapatillas",
-        "img": "/static/zapatillas.jpeg"
-    },
-    {
-        "nombre": "Pack Boxers Microfibra x3",
-        "precio": 60000,
-        "categoria": "Boxers",
-        "img": "/static/boxers.jpeg"
-    },
-    {
-        "nombre": "Playeras",
-        "precio": 70000,
-        "categoria": "Playeras",
-        "img": "/static/playera.jpeg"
-    },
-    {
-        "nombre": "Canguro Riñonera Táctico",
-        "precio": 80000,
-        "categoria": "Canguros",
-        "img": "/static/canguro.jpeg"
-    }      
-    ]
+        "categoria": "Anillos",
+        "img": "https://res.cloudinary.com/qskdct42/image/upload/f_auto,q_auto/WhatsApp_Image_2026-12-15_at_9.55.04_PM_1",
+    }
+]
+
+def cargar_productos():
+    try:
+        req = urllib.request.Request(SHEET_CSV_URL, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            lineas = [linea.decode("utf-8-sig") for linea in resp.readlines()]
+        lector = csv.DictReader(lineas)
+        lista = []
+        for fila in lector:
+            disp = (fila.get("disponible") or "").strip().upper()
+            if disp == "SI":
+                nombre = (fila.get("nombre") or "").strip()
+                precio_raw = "".join(c for c in str(fila.get("precio") or "0") if c.isdigit())
+                precio = int(precio_raw) if precio_raw else 0
+                categoria = (fila.get("categoria") or "General").strip().capitalize()
+                img = (fila.get("imagen") or "").strip()
+                if nombre and img:
+                    lista.append({
+                        "nombre": nombre,
+                        "precio": precio,
+                        "categoria": categoria,
+                        "img": img,
+                    })
+        return lista if lista else PRODUCTOS_RESPALDO
+    except Exception:
+        return PRODUCTOS_RESPALDO
+
+PRODUCTOS = cargar_productos()
 # ============ 8 SERVICIOS AURA (Cuadrícula inferior) ============
 SERVICIOS = [
 {
@@ -1171,16 +1088,23 @@ let pedido = [];
 
 @app.route("/")
 def index():
+    productos_actuales = cargar_productos()
+    categorias_actuales = ["Todo"] + list(dict.fromkeys(p["categoria"] for p in productos_actuales))
+    for p in productos_actuales:
+        precio_txt = f"{p['precio']:,}".replace(",", ".")
+        p["wa"] = wa_link(f"Hola AURA STORE, quiero pedir: {p['nombre']} (${precio_txt}) al detal, ¿está disponible?")
+        p["precio_fmt"] = f"${precio_txt}"
     return render_template_string(
         HTML,
-        productos=PRODUCTOS,
+        productos=productos_actuales,
+        categorias=categorias_actuales,
         servicios=SERVICIOS,
-        categorias=CATEGORIAS,
         wa_general=WA_GENERAL,
-        numero_visible=NUMERO_VISIBLE
+        numero_visible=NUMERO_VISIBLE,
     )
+
 import os
 
-if __name__ == "__main__":
+if _name_ == "_main_":
     puerto = int(os.environ.get("PORT", 5000))
     app.run(debug=False, host="0.0.0.0", port=puerto)
