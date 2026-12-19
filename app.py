@@ -1679,9 +1679,8 @@ function iniciarFotosColecciones() {
     const fotosSet = new Set();
     CATALOGO_AURA.forEach(p => {
       const pCat = (p.categoria || '').toLowerCase().trim();
-      const disp = (p.disponible || '').toUpperCase().trim();
-      const imgUrl = (p.img || '').trim();
-      if (imgUrl && pCat === cat && (disp === 'SI' || disp === 'SÍ' || disp === '')) {
+      const imgUrl = (p.img || p.imagen || '').trim();
+      if (imgUrl && pCat === cat) {
         fotosSet.add(imgUrl);
       }
     });
