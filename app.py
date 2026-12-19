@@ -1259,6 +1259,71 @@ HTML = r"""
           <button type="button" class="btn-ver-col" onclick="irAColeccion('Billeteras')">VER COLECCIÓN &nbsp;→</button>
         </div>
       </div>
+      <!-- Slide 5: Cadenas -->
+<div class="hero-slide" style="background-image: url('');" data-cat="Cadenas">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="hero-tag">COLECCIÓN</div>
+        <div class="hero-title">CADENAS</div>
+        <div class="hero-desc">Eslabones finos y diseños exclusivos en Oro Laminado y Plata Ley 925.</div>
+        <button type="button" class="btn-ver-col" onclick="irAColeccion('Cadenas')">VER COLECCIÓN &nbsp;→</button>
+    </div>
+</div>
+
+<!-- Slide 6: Cadena + Dije -->
+<div class="hero-slide" style="background-image: url('');" data-cat="Cadena + Dije">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="hero-tag">COLECCIÓN</div>
+        <div class="hero-title">CADENA + DIJE</div>
+        <div class="hero-desc">Combinaciones listas para lucir en Oro Laminado y Plata Ley 925.</div>
+        <button type="button" class="btn-ver-col" onclick="irAColeccion('Cadena + Dije')">VER COLECCIÓN &nbsp;→</button>
+    </div>
+</div>
+
+<!-- Slide 7: Pulseras Tejidas -->
+<div class="hero-slide" style="background-image: url('');" data-cat="Pulseras Tejidas">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="hero-tag">COLECCIÓN</div>
+        <div class="hero-title">PULSERAS TEJIDAS</div>
+        <div class="hero-desc">Tejidos hechos a mano con balines en Oro 18k y Oro Laminado.</div>
+        <button type="button" class="btn-ver-col" onclick="irAColeccion('Pulseras Tejidas')">VER COLECCIÓN &nbsp;→</button>
+    </div>
+</div>
+
+<!-- Slide 8: Pulseras Rígidas -->
+<div class="hero-slide" style="background-image: url('');" data-cat="Pulseras Rígidas">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="hero-tag">COLECCIÓN</div>
+        <div class="hero-title">PULSERAS RÍGIDAS</div>
+        <div class="hero-desc">Brazaletes y aros firmes de alto brillo con garantía.</div>
+        <button type="button" class="btn-ver-col" onclick="irAColeccion('Pulseras Rígidas')">VER COLECCIÓN &nbsp;→</button>
+    </div>
+</div>
+
+<!-- Slide 9: Dijes -->
+<div class="hero-slide" style="background-image: url('');" data-cat="Dijes">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="hero-tag">COLECCIÓN</div>
+        <div class="hero-title">DIJES</div>
+        <div class="hero-desc">Detalles con significado en Plata Ley 925 para complementar tu estilo.</div>
+        <button type="button" class="btn-ver-col" onclick="irAColeccion('Dijes')">VER COLECCIÓN &nbsp;→</button>
+    </div>
+</div>
+
+<!-- Slide 10: Topos -->
+<div class="hero-slide" style="background-image: url('');" data-cat="Topos">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="hero-tag">COLECCIÓN</div>
+        <div class="hero-title">TOPOS</div>
+        <div class="hero-desc">Topos en Oro 18k con tuerca de seguridad para uso diario.</div>
+        <button type="button" class="btn-ver-col" onclick="irAColeccion('Topos')">VER COLECCIÓN &nbsp;→</button>
+    </div>
+</div>
 
       <!-- Flechas de navegación -->
       <button type="button" class="carousel-arrow prev" onclick="moverCarrusel(-1)">&#10094;</button>
@@ -1271,6 +1336,12 @@ HTML = r"""
       <button type="button" class="col-pill" onclick="seleccionarSlide(1)">Anillos</button>
       <button type="button" class="col-pill" onclick="seleccionarSlide(2)">Pulseras</button>
       <button type="button" class="col-pill" onclick="seleccionarSlide(3)">Billeteras</button>
+      <button type="button" class="col-pill" onclick="seleccionarSlide(4)">Cadenas</button>
+<button type="button" class="col-pill" onclick="seleccionarSlide(5)">Cadena + Dije</button>
+<button type="button" class="col-pill" onclick="seleccionarSlide(6)">Pulseras Tejidas</button>
+<button type="button" class="col-pill" onclick="seleccionarSlide(7)">Pulseras Rígidas</button>
+<button type="button" class="col-pill" onclick="seleccionarSlide(8)">Dijes</button>
+<button type="button" class="col-pill" onclick="seleccionarSlide(9)">Topos</button>
     </div>
   </div>
   <!-- Buscador -->
@@ -1595,7 +1666,7 @@ let slideActual = 0;
   }
 
   setInterval(() => moverCarrusel(1), 5000);
-  /* === FOTOS ALEATORIAS DEL CATÁLOGO PARA CADA COLECCIÓN === */
+ /* === FOTOS EN SECUENCIA SIN REPETIR PARA CADA COLECCIÓN === */
 function iniciarFotosColecciones() {
   const tarjetasCol = document.querySelectorAll('#heroCarousel .hero-slide');
   const productosDOM = document.querySelectorAll('[data-cat]');
@@ -1604,23 +1675,28 @@ function iniciarFotosColecciones() {
     const cat = (slide.getAttribute('data-cat') || '').toLowerCase().trim();
     if (!cat) return;
 
-    const fotos = [];
+    const fotosSet = new Set();
     productosDOM.forEach(item => {
       if (item.classList.contains('hero-slide')) return;
       const itemCat = (item.getAttribute('data-cat') || '').toLowerCase().trim();
       const img = item.querySelector('img');
-      if (img && img.src && itemCat.includes(cat)) {
-        fotos.push(img.src);
+      if (img && img.src && itemCat === cat) {
+        fotosSet.add(img.src);
       }
     });
 
+    const fotos = Array.from(fotosSet);
     if (fotos.length > 0) {
-      const ponerAleatoria = () => {
-        const elegida = fotos[Math.floor(Math.random() * fotos.length)];
-        slide.style.backgroundImage = url('${elegida}');
+      fotos.sort(() => Math.random() - 0.5);
+      let indiceFoto = 0;
+
+      const siguienteFoto = () => {
+        slide.style.backgroundImage = url('${fotos[indiceFoto]}');
+        indiceFoto = (indiceFoto + 1) % fotos.length;
       };
-      ponerAleatoria();
-      setInterval(ponerAleatoria, 3500);
+
+      siguienteFoto();
+      setInterval(siguienteFoto, 3500);
     }
   });
 }
