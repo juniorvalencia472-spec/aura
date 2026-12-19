@@ -1241,7 +1241,7 @@ HTML = r"""
       </div>
 
       <!-- Slide 3: Pulseras -->
-      <div class="hero-slide" style="background-image: url('/static/pulsera_tejidas.jpeg');" data-cat="Pulseras">
+      <div class="hero-slide" style="background-image: url('https://res.cloudinary.com/qskdct42/image/upload/v1797695198/WhatsApp_Image_2026-12-19_at_12.03.06_AM_5.jpg');" data-cat="Pulseras">
         <div class="hero-content">
           <div class="hero-tag">COLECCIÓN</div>
           <div class="hero-title">PULSERAS</div>
@@ -1595,6 +1595,36 @@ let slideActual = 0;
   }
 
   setInterval(() => moverCarrusel(1), 5000);
+  /* === FOTOS ALEATORIAS DEL CATÁLOGO PARA CADA COLECCIÓN === */
+function iniciarFotosColecciones() {
+  const tarjetasCol = document.querySelectorAll('#heroCarousel .hero-slide');
+  const productosDOM = document.querySelectorAll('[data-cat]');
+
+  tarjetasCol.forEach(slide => {
+    const cat = (slide.getAttribute('data-cat') || '').toLowerCase().trim();
+    if (!cat) return;
+
+    const fotos = [];
+    productosDOM.forEach(item => {
+      if (item.classList.contains('hero-slide')) return;
+      const itemCat = (item.getAttribute('data-cat') || '').toLowerCase().trim();
+      const img = item.querySelector('img');
+      if (img && img.src && itemCat.includes(cat)) {
+        fotos.push(img.src);
+      }
+    });
+
+    if (fotos.length > 0) {
+      const ponerAleatoria = () => {
+        const elegida = fotos[Math.floor(Math.random() * fotos.length)];
+        slide.style.backgroundImage = url('${elegida}');
+      };
+      ponerAleatoria();
+      setInterval(ponerAleatoria, 3500);
+    }
+  });
+}
+window.addEventListener('load', iniciarFotosColecciones);
 </script>
 </body>
 </html>
