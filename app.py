@@ -171,6 +171,7 @@ def cargar_productos():
                 img = (fila.get("imagen") or "").strip()
                 mat_raw = (fila.get("material") or "Oro Laminado, Oro, Plata Ley 925").strip()
                 materiales = [m.strip() for m in mat_raw.split(",") if m.strip()]
+                desc = (fila.get("descripcion") or "").strip()
                 if nombre and img:
                     desde_sheet.append({
                         "nombre": nombre,
@@ -178,11 +179,11 @@ def cargar_productos():
                         "categoria": categoria,
                         "material": materiales,
                         "img": img,
+                        "descripcion": desc,
                     })
     except Exception:
         pass
-    # Muestra primero las joyas nuevas de Google Sheets y luego las base
-    return desde_sheet + PRODUCTOS_BASE
+    return desde_sheet if desde_sheet else PRODUCTOS_BASE
 
 PRODUCTOS = cargar_productos()
 # ============ 8 SERVICIOS AURA (Cuadrícula inferior) ============
@@ -1305,6 +1306,7 @@ HTML = r"""
           <img src="{{ p.img }}" alt="{{ p.nombre }}" loading="lazy">
         </div>
         <h3>{{ p.nombre }}</h3>
+        {% if p.descripcion %}<p style="font-size:0.78rem; color:#bbb; margin:4px 0 0; line-height:1.35;">{{ p.descripcion }}</p>{% endif %}
       </div>
       <div>
         <div class="precio">{{ p.precio_fmt }}</div>
