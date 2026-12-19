@@ -1666,41 +1666,50 @@ let slideActual = 0;
   }
 
   setInterval(() => moverCarrusel(1), 5000);
- /* === FOTOS EN SECUENCIA SIN REPETIR PARA CADA COLECCIÓN === */
+ /* === FOTOS EN SECUENCIA SIN REPETIR DIRECTO DEL CATÁLOGO === */
+const CATALOGO_AURA = {{ productos | tojson | safe }};
+
 function iniciarFotosColecciones() {
   const tarjetasCol = document.querySelectorAll('#heroCarousel .hero-slide');
-  const productosDOM = document.querySelectorAll('[data-cat]');
 
   tarjetasCol.forEach(slide => {
     const cat = (slide.getAttribute('data-cat') || '').toLowerCase().trim();
     if (!cat) return;
 
     const fotosSet = new Set();
-    productosDOM.forEach(item => {
-      if (item.classList.contains('hero-slide')) return;
-      const itemCat = (item.getAttribute('data-cat') || '').toLowerCase().trim();
-      const img = item.querySelector('img');
-      if (img && img.src && itemCat === cat) {
-        fotosSet.add(img.src);
+    CATALOGO_AURA.forEach(p => {
+      const pCat = (p.categoria || '').toLowerCase().trim();
+      const disp = (p.disponible || '').toUpperCase().trim();
+      const imgUrl = (p.imagen || '').trim();
+      if (imgUrl && pCat === cat && (disp === 'SI' || disp === 'SÍ' || disp === '')) {
+        fotosSet.add(imgUrl);
       }
     });
 
     const fotos = Array.from(fotosSet);
     if (fotos.length > 0) {
-      fotos.sort(() => Math.random() - 0.5);
-      let indiceFoto = 0;
+      for (let i = fotos.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fotos[i], fotos[j]] = [fotos[j], fotos[i]];
+      }
 
-      const siguienteFoto = () => {
-        slide.style.backgroundImage = url('${fotos[indiceFoto]}');
-        indiceFoto = (indiceFoto + 1) % fotos.length;
+      let indice = 0;
+      const avanzarFoto = () => {
+        slide.style.backgroundImage = url('${fotos[indice]}');
+        indice++;
+        if (indice >= fotos.length) {
+          indice = 0;
+        }
       };
 
-      siguienteFoto();
-      setInterval(siguienteFoto, 3500);
+      avanzarFoto();
+      if (fotos.length > 1) {
+        setInterval(avanzarFoto, 4000);
+      }
     }
   });
 }
-window.addEventListener('load', iniciarFotosColecciones);
+document.addEventListener('DOMContentLoaded', iniciarFotosColecciones);
 </script>
 </body>
 </html>
