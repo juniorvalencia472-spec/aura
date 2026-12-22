@@ -1545,12 +1545,19 @@ let pedido = [];
     pedido.forEach((item, idx) => {
       const subtotal = item.precio * item.cantidad;
       totalPlata += subtotal;
+   const fotoUrl = item.img || obtenerFotoProducto(item.nombre);
+    const miniatura = fotoUrl
+      ? '<img src="' + fotoUrl + '" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.2);flex-shrink:0;">'
+      : '';
     lista.innerHTML +=
-        '<div class="cart-item-row">' +
+      '<div class="cart-item-row">' +
+        '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+          miniatura +
           '<div>' +
             '<div class="cart-item-name">' + item.nombre + '</div>' +
             '<div class="cart-item-price">' + formatoPesos(item.precio) + ' c/u · Subtotal: ' + formatoPesos(subtotal) + '</div>' +
           '</div>' +
+        '</div>' +
           '<div class="cart-qty-controls">' +
             '<button type="button" class="btn-qty" onclick="cambiarCantidad(' + idx + ', -1)">-</button>' +
             '<span>' + item.cantidad + '</span>' +
@@ -1561,21 +1568,37 @@ let pedido = [];
     totalEl.textContent = 'Total: ' + formatoPesos(totalPlata);  
   }
 
-  function enviarPedidoWhatsApp() {
-    if (pedido.length === 0) return;
-    let mensaje = "Hola AURA STORE, quiero realizar el siguiente pedido:\n\n";
-    let totalPlata = 0;
+  const CATALOGO_PEDIDO = {{ productos | tojson | safe }};
 
-    pedido.forEach(item => {
-      const subtotal = item.precio * item.cantidad;
-      totalPlata += subtotal;
-     mensaje += "• " + item.cantidad + "x " + item.nombre + " - " + formatoPesos(subtotal) + "\n";
-    });
+function obtenerFotoProducto(nombre) {
+  const clave = (nombre || '').trim().toLowerCase();
+  const encontrado = CATALOGO_PEDIDO.find(
+    p => (p.nombre || '').trim().toLowerCase() === clave
+  );
+  const url = encontrado ? (encontrado.img || encontrado.imagen || '').trim() : '';
+  if (!url) return '';
+  return url.startsWith('http') ? url : (window.location.origin + url);
+}
 
-    mensaje += "\n*Total del pedido: " + formatoPesos(totalPlata) + "*";
-   const url = "https://wa.me/" + NUMERO_WA + "?text=" + encodeURIComponent(mensaje);
-    window.open(url, "_blank");
+function enviarPedidoWhatsApp() {
+  if (pedido.length === 0) return;
+  let mensaje = "Hola AURA STORE, quiero realizar el siguiente pedido:\n\n";
+  let totalPlata = 0;
+
+  pedido.forEach(item => {
+    const subtotal = item.precio * item.cantidad;
+    totalPlata += subtotal;
+    mensaje += "• " + item.cantidad + "x " + item.nombre + " - " + formatoPesos(subtotal) + "\n";
+    const fotoUrl = item.img || obtenerFotoProducto(item.nombre);
+    if (fotoUrl) {
+      mensaje += "  Foto: " + fotoUrl + "\n";
     }
+  });
+
+  mensaje += "\n*Total del pedido: " + formatoPesos(totalPlata) + "*";
+  const url = "https://wa.me/" + NUMERO_WA + "?text=" + encodeURIComponent(mensaje);
+  window.open(url, "_blank");
+}
     </script>
   <script>
   const searchInput = document.getElementById('searchInput');
